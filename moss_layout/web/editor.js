@@ -227,7 +227,10 @@ const template = `
     #compact, #raw { display: none }
     dialog.inline { position: relative; inset: auto; margin: 0; padding: 0; border-radius: 9px; width: 100%; height: 100%;
         max-width: none; max-height: none; grid-template-rows: auto minmax(0,1fr) auto; text-align: left; user-select: none }
-    .inline #compact { display: flex; padding: 7px; gap: 6px; align-items: center }
+    .inline #compact { display: flex; flex-wrap: wrap; padding: 7px; gap: 6px; align-items: center }
+    #compact #scene { flex: 0 0 100% }
+    #compact #summary { resize: none; user-select: text }
+    .inline.raw #scene { display: none }
     .inline button { padding: 5px 9px; font-size: 14px }
     .inline #compact button.primary { flex: 1 }
     .inline header, .inline aside, .inline footer > :not(#message), .inline #opacity { display: none }
@@ -244,7 +247,9 @@ const template = `
 </style>
 <dialog aria-label="MOSS 画面布局">
     <div id="compact">
-        <button id="expand" class="primary">展开编辑 · 提示词</button>
+        <div id="scene"><label for="summary">整体场景提示词</label>
+            <textarea rows="3" id="summary" disabled></textarea></div>
+        <button id="expand" class="primary">展开编辑</button>
         <button id="json">查看 JSON</button>
     </div>
     <div id="raw"><textarea id="source" aria-label="布局 JSON" spellcheck="false"></textarea>
@@ -272,7 +277,7 @@ const template = `
             <div id="hint"></div>
         </section>
         <aside>
-            <label for="summary">全局场景与画风</label><textarea rows="4" id="summary"></textarea>
+            <div id="sceneSlot"></div>
             <label id="count"></label><div id="list"></div>
             <div id="detail">
                 <div class="row"><select id="type" aria-label="元素类型" style="flex:1">
@@ -482,8 +487,10 @@ function attachEditor(node, mount) {
                 save();
                 delete $(key).dataset.fresh;
             }
-            if (key === "summary") draft.summary.caption = $(key).value;
-            else {
+            if (key === "summary") {
+                draft.summary.caption = $(key).value;
+                if (!expanded) writeDraft();
+            } else {
                 current()[key] = $(key).value;
                 const label = title(current(), selected);
                 $("boxes").children[selected].firstChild.textContent = label;
@@ -524,7 +531,7 @@ function attachEditor(node, mount) {
         draft = JSON.parse(raw);
         selected = index;
         render();
-        if (!expanded) commit();
+        if (!expanded) writeDraft();
     }
     click("undo", () => restore(history, future));
     click("redo", () => restore(future, history));
@@ -645,6 +652,7 @@ function attachEditor(node, mount) {
         const next = readDraft(await file.text(), draft.width, draft.height, true);
         save();
         draft = next;
+        $("summary").disabled = false;
         selected = 0;
         render();
     });
@@ -655,11 +663,15 @@ function attachEditor(node, mount) {
     });
     function commit() {
         modelJSON(draft);
+        writeDraft();
+    }
+    function writeDraft() {
         const raw = pretty(draft);
         snapshot = [draft.width, draft.height, raw];
         node.graph?.beforeChange?.();
         for (const [name, value] of [["width", draft.width], ["height", draft.height], ["layout_json", raw]]) {
             const w = widget(name);
+            if (w.value === value) continue;
             w.value = value;
             w.callback?.(value, app.canvas, node);
         }
@@ -680,6 +692,7 @@ function attachEditor(node, mount) {
         modelJSON(next);
         save();
         draft = next;
+        $("summary").disabled = false;
         selected = 0;
         commit();
         toggleJSON(false);
@@ -692,6 +705,7 @@ function attachEditor(node, mount) {
         beforeExpand = { previous, history: history.slice(), future: future.slice() };
         if (created) history.push(previous);
         expanded = true;
+        $("sceneSlot").append($("scene"));
         dialog.removeAttribute("open");
         dialog.classList.remove("inline");
         document.body.append(host);
@@ -711,6 +725,7 @@ function attachEditor(node, mount) {
             future.splice(0, future.length, ...beforeExpand.future);
         }
         expanded = false;
+        $("compact").prepend($("scene"));
         beforeExpand = null;
         dialog.close();
         host.style.cssText = "width:100%;height:100%;display:block;min-height:0";
@@ -768,8 +783,10 @@ function attachEditor(node, mount) {
         if (!snapshot || values.some((value, i) => value !== snapshot[i])) {
             try {
                 draft = readDraft(values[2], +values[0], +values[1]);
+                $("summary").disabled = false;
                 message("");
             } catch (error) {
+                $("summary").disabled = true;
                 draft = { width: 1024, height: 1024, bbox_coord_space: "abs", bbox_format: "xyxy", summary: { caption: "" }, items: [] };
                 message(error.message + "。请点查看 JSON 修正。");
             }

@@ -71,14 +71,18 @@ function autoTrigger(path) {
 const style = `
     * { box-sizing: border-box }
     [hidden] { display: none !important }
-    .panel { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain;
-        scrollbar-width: thin; padding: 0 2px 2px; scroll-padding-top: 40px;
+    .panel { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: 0 2px 2px;
         --accent: #77e1ca; background: #1e2b3b;
         color-scheme: dark; font: 16px/1.2 system-ui, "Microsoft YaHei", sans-serif; color: #e5ecf4;
         user-select: none; text-align: left }
     section { --accent: #77e1ca; --tint: #193a39; background: #152030;
-        margin: 8px 0; border: 1px solid #475769;
+        display: grid; flex: 1; min-height: 0; grid-template-rows: auto minmax(0,1fr); margin: 4px 0 0; border: 1px solid #475769;
         border-radius: 12px; overflow: hidden }
+    main { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin }
+    [role=tablist] { display: flex; gap: 5px; padding: 0 7px }
+    [role=tab] { flex: 1 }
+    [aria-selected=true] { background: #193a39; border-color: #77e1ca }
+    #tab-control[aria-selected=true] { background: #302d4a; border-color: #bbabff }
     section.control { --accent: #bbabff; --tint: #302d4a }
     header { height: 38px; background: var(--tint); padding: 0 12px; display: flex; align-items: center;
         gap: 9px; font-size: 17px; color: var(--accent); font-weight: 650 }
@@ -111,7 +115,7 @@ const style = `
     .trigger.custom select { flex: 0 0 65px; padding-inline: 2px }
     .slider { margin: 0; padding: 0; height: 20px; width: 100%; accent-color: var(--accent) }
     .bar, .tools, .rename { display: flex; align-items: center; gap: 5px; font-size: 14px }
-    .bar { position: sticky; top: 0; background: #1e2b3b; z-index: 1; padding: 5px 7px }
+    .bar { background: #1e2b3b; padding: 5px 7px }
     .bar select { flex: 1 }
     .bar select.names { flex: 0 0 100px }
     .tools, .rename { grid-column: 1 / -1 }
@@ -175,14 +179,51 @@ function mountPanel(node) {
             <button class="refresh">刷新</button>
         </div>
         <div class="error" role="alert"></div>
-        <section class="style"><header>风格 LoRA<span></span><button>＋ 添加风格</button></header><main></main></section>
-        <section class="control"><header>控制 LoRA<span></span><button>＋ 添加控制</button></header><main></main></section>
+        <div role="tablist" aria-label="LoRA 分组">
+            ${Object.entries(groups).map(([key, title]) => `<button id="tab-${key}" role="tab"
+                aria-controls="group-${key}">${title} LoRA</button>`).join("")}
+        </div>
+        ${Object.entries(groups).map(([key, title]) => `<section class="${key}" id="group-${key}" role="tabpanel"
+            aria-labelledby="tab-${key}"><header>${title} LoRA<span></span><button>＋ 添加${title}</button></header><main></main></section>`).join("")}
     </div>`;
     const get = sel => root.querySelector(sel);
     const names = get(".names"), filter = get(".filter"), panel = get(".panel");
     const report = error => get(".error").textContent = error?.message || "";
     let family, stack, lastValue;
     let writing = false;
+    let activeGroup = "style";
+    function showGroup(key) {
+        activeGroup = key;
+        for (const name of Object.keys(groups)) {
+            const selected = name === key;
+            const tab = get("#tab-" + name);
+            tab.setAttribute("aria-selected", String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            get("#group-" + name).hidden = !selected;
+        }
+    }
+    for (const key of Object.keys(groups)) {
+        const tab = get("#tab-" + key);
+        tab.onclick = () => showGroup(key);
+        tab.onkeydown = e => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+            e.preventDefault();
+            const next = e.key === "Home" ? "style" : e.key === "End" ? "control" : key === "style" ? "control" : "style";
+            showGroup(next);
+            get("#tab-" + next).focus();
+        };
+    }
+    showGroup(activeGroup);
+    function scrollList(e) {
+        if (!e.composedPath().includes(panel)) return;
+        const list = get("." + activeGroup + " main");
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? list.clientHeight : 1;
+        list.scrollTop += e.deltaY * unit;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+    }
+    // Nodes 2.0 captures wheel events on the graph before widget listeners run.
+    window.addEventListener("wheel", scrollList, { capture: true, passive: false });
 
     function commit(rebuild = true) {
         const raw = JSON.stringify(stack);
@@ -242,10 +283,10 @@ function mountPanel(node) {
             return;
         }
         lastValue = widget.value;
-        const scroll = panel.scrollTop;
         for (const [key, title] of Object.entries(groups)) {
             const list = stack[key];
             const main = get("." + key + " main");
+            const scroll = main.scrollTop;
             main.replaceChildren(...list.map((row, i) => {
                 const el = makeRow(title + (i + 1));
                 const field = sel => el.querySelector(sel);
@@ -316,9 +357,9 @@ function mountPanel(node) {
                 };
                 return el;
             }));
+            main.scrollTop = scroll;
         }
         options();
-        panel.scrollTop = scroll;
     }
 
     function options() {
@@ -363,7 +404,7 @@ function mountPanel(node) {
             stack[key].push({ file: "", enabled: false, weight: 1, trigger: "auto" });
             commit();
             const row = get("." + key + " main").lastElementChild;
-            row.scrollIntoView({ block: "nearest" });
+            row.parentElement.scrollTop = row.parentElement.scrollHeight;
             row.querySelector(".file").focus({ preventScroll: true });
         };
     }
@@ -398,6 +439,7 @@ function mountPanel(node) {
     const removed = node.onRemoved;
     node.onRemoved = function (...args) {
         clearInterval(timer);
+        window.removeEventListener("wheel", scrollList, true);
         changes.removeEventListener("update", options);
         observer.disconnect();
         return removed?.apply(this, args);

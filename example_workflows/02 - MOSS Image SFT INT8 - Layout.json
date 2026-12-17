@@ -1,0 +1,1221 @@
+{
+    "last_node_id": 24,
+    "last_link_id": 31,
+    "nodes": [
+        {
+            "id": 1,
+            "type": "UNETLoader",
+            "pos": [
+                -576.8615384615376,
+                70
+            ],
+            "size": [
+                400,
+                110
+            ],
+            "flags": {},
+            "order": 2,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "MODEL",
+                    "type": "MODEL",
+                    "links": [
+                        27
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "UNETLoader"
+            },
+            "widgets_values": [
+                "moss_image_sft_int8_convrot.safetensors",
+                "default"
+            ],
+            "title": "MOSS Image SFT INT8"
+        },
+        {
+            "id": 2,
+            "type": "CLIPLoader",
+            "pos": [
+                14.200000000000841,
+                1265
+            ],
+            "size": [
+                400,
+                136
+            ],
+            "flags": {},
+            "order": 3,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "CLIP",
+                    "type": "CLIP",
+                    "links": [
+                        1,
+                        2
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "CLIPLoader"
+            },
+            "widgets_values": [
+                "qwen3.5_9b_w4a8_gptq.safetensors",
+                "moss_image",
+                "default"
+            ]
+        },
+        {
+            "id": 3,
+            "type": "VAELoader",
+            "pos": [
+                2220,
+                305
+            ],
+            "size": [
+                360,
+                80
+            ],
+            "flags": {},
+            "order": 4,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "VAE",
+                    "type": "VAE",
+                    "links": [
+                        24
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "VAELoader"
+            },
+            "widgets_values": [
+                "flux2-vae_small.safetensors"
+            ]
+        },
+        {
+            "id": 6,
+            "type": "EmptyFlux2LatentImage",
+            "pos": [
+                14.200000000000841,
+                1040
+            ],
+            "size": [
+                400,
+                135
+            ],
+            "flags": {},
+            "order": 5,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "width",
+                    "type": "INT",
+                    "link": 30,
+                    "widget": {
+                        "name": "width"
+                    }
+                },
+                {
+                    "name": "height",
+                    "type": "INT",
+                    "link": 31,
+                    "widget": {
+                        "name": "height"
+                    }
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "LATENT",
+                    "type": "LATENT",
+                    "links": [
+                        11,
+                        15
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "EmptyFlux2LatentImage"
+            },
+            "widgets_values": [
+                1024,
+                1024,
+                1
+            ]
+        },
+        {
+            "id": 19,
+            "type": "PrimitiveNode",
+            "title": "Shared seed",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Run widget replace on values": false
+            },
+            "widgets_values": [
+                4281103,
+                "fixed"
+            ],
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "INT",
+                    "type": "INT",
+                    "links": [
+                        12,
+                        16
+                    ],
+                    "slot_index": 0,
+                    "widget": {
+                        "name": "seed"
+                    }
+                }
+            ],
+            "order": 6,
+            "pos": [
+                -576.8615384615376,
+                1040
+            ],
+            "size": [
+                400,
+                112
+            ]
+        },
+        {
+            "id": 17,
+            "type": "PrimitiveBoolean",
+            "title": "Turbo   /   OFF = Standard    ON = 8 steps",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "PrimitiveBoolean"
+            },
+            "widgets_values": [
+                false
+            ],
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "BOOLEAN",
+                    "type": "BOOLEAN",
+                    "links": [
+                        19,
+                        22
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "order": 7,
+            "pos": [
+                -576.8615384615376,
+                860
+            ],
+            "size": [
+                360,
+                90
+            ],
+            "color": "#432",
+            "bgcolor": "#653"
+        },
+        {
+            "id": 20,
+            "type": "PrimitiveString",
+            "title": "Standard   /   filename",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "PrimitiveString"
+            },
+            "widgets_values": [
+                "MOSS/Layout/SFT/MOSS"
+            ],
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "STRING",
+                    "type": "STRING",
+                    "links": [
+                        20
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "order": 8,
+            "pos": [
+                2220,
+                695
+            ],
+            "size": [
+                460,
+                80
+            ],
+            "color": "#233",
+            "bgcolor": "#355"
+        },
+        {
+            "id": 21,
+            "type": "PrimitiveString",
+            "title": "Turbo   /   filename",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "PrimitiveString"
+            },
+            "widgets_values": [
+                "MOSS/Layout/SFT/MOSS-Turbo8"
+            ],
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "STRING",
+                    "type": "STRING",
+                    "links": [
+                        21
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "order": 9,
+            "pos": [
+                2220,
+                865
+            ],
+            "size": [
+                460,
+                80
+            ],
+            "color": "#323",
+            "bgcolor": "#535"
+        },
+        {
+            "id": 14,
+            "type": "KSamplerSelect",
+            "pos": [
+                1240,
+                1005
+            ],
+            "size": [
+                420,
+                80
+            ],
+            "flags": {},
+            "order": 10,
+            "mode": 0,
+            "inputs": [],
+            "outputs": [
+                {
+                    "name": "SAMPLER",
+                    "type": "SAMPLER",
+                    "links": [
+                        7
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "KSamplerSelect"
+            },
+            "widgets_values": [
+                "euler"
+            ],
+            "color": "#323",
+            "bgcolor": "#535"
+        },
+        {
+            "id": 4,
+            "type": "CLIPTextEncode",
+            "pos": [
+                1240,
+                70
+            ],
+            "size": [
+                410,
+                125
+            ],
+            "flags": {},
+            "order": 11,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "clip",
+                    "type": "CLIP",
+                    "link": 1
+                },
+                {
+                    "name": "text",
+                    "type": "STRING",
+                    "link": 29,
+                    "widget": {
+                        "name": "text"
+                    }
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "CONDITIONING",
+                    "type": "CONDITIONING",
+                    "links": [
+                        9,
+                        13
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+                ""
+            ],
+            "title": "正向 / 布局 JSON",
+            "color": "#232",
+            "bgcolor": "#353"
+        },
+        {
+            "id": 5,
+            "type": "CLIPTextEncode",
+            "pos": [
+                1240,
+                275
+            ],
+            "size": [
+                420,
+                180
+            ],
+            "flags": {},
+            "order": 12,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "clip",
+                    "type": "CLIP",
+                    "link": 2
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "CONDITIONING",
+                    "type": "CONDITIONING",
+                    "links": [
+                        10,
+                        14
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "CLIPTextEncode"
+            },
+            "widgets_values": [
+                "nsfw, worst quality, bad anatomy, watermark, jpeg artifact"
+            ],
+            "title": "Negative prompt",
+            "color": "#322",
+            "bgcolor": "#533"
+        },
+        {
+            "id": 13,
+            "type": "LoraLoaderModelOnly",
+            "pos": [
+                1240,
+                805
+            ],
+            "size": [
+                400,
+                120
+            ],
+            "flags": {},
+            "order": 13,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "model",
+                    "type": "MODEL",
+                    "link": 4
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "MODEL",
+                    "type": "MODEL",
+                    "links": [
+                        5,
+                        6
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "LoraLoaderModelOnly"
+            },
+            "widgets_values": [
+                "moss_sft_turbo_v1_comfy_fused_qkv.safetensors",
+                1.0
+            ],
+            "title": "Turbo LoRA   /   MOSS SFT v1",
+            "color": "#323",
+            "bgcolor": "#535"
+        },
+        {
+            "id": 15,
+            "type": "BasicScheduler",
+            "title": "SFT   /   8 steps",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "BasicScheduler"
+            },
+            "widgets_values": [
+                "simple",
+                8,
+                1.0
+            ],
+            "inputs": [
+                {
+                    "name": "model",
+                    "type": "MODEL",
+                    "link": 5
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "SIGMAS",
+                    "type": "SIGMAS",
+                    "links": [
+                        8
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "order": 14,
+            "pos": [
+                1240,
+                1160
+            ],
+            "size": [
+                420,
+                155
+            ],
+            "color": "#323",
+            "bgcolor": "#535"
+        },
+        {
+            "id": 7,
+            "type": "KSampler",
+            "pos": [
+                1770,
+                70
+            ],
+            "size": [
+                345,
+                355
+            ],
+            "flags": {},
+            "order": 15,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "model",
+                    "type": "MODEL",
+                    "link": 3
+                },
+                {
+                    "name": "positive",
+                    "type": "CONDITIONING",
+                    "link": 9
+                },
+                {
+                    "name": "negative",
+                    "type": "CONDITIONING",
+                    "link": 10
+                },
+                {
+                    "name": "latent_image",
+                    "type": "LATENT",
+                    "link": 11
+                },
+                {
+                    "name": "seed",
+                    "type": "INT",
+                    "widget": {
+                        "name": "seed"
+                    },
+                    "link": 12
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "LATENT",
+                    "type": "LATENT",
+                    "links": [
+                        17
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "KSampler"
+            },
+            "widgets_values": [
+                4281103,
+                "fixed",
+                25,
+                2.5,
+                "er_sde",
+                "simple",
+                1
+            ],
+            "title": "Standard   /   25 steps",
+            "color": "#233",
+            "bgcolor": "#355"
+        },
+        {
+            "id": 16,
+            "type": "SamplerCustom",
+            "pos": [
+                1770,
+                645
+            ],
+            "size": [
+                345,
+                370
+            ],
+            "flags": {},
+            "order": 16,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "model",
+                    "type": "MODEL",
+                    "link": 6
+                },
+                {
+                    "name": "positive",
+                    "type": "CONDITIONING",
+                    "link": 13
+                },
+                {
+                    "name": "negative",
+                    "type": "CONDITIONING",
+                    "link": 14
+                },
+                {
+                    "name": "sampler",
+                    "type": "SAMPLER",
+                    "link": 7
+                },
+                {
+                    "name": "sigmas",
+                    "type": "SIGMAS",
+                    "link": 8
+                },
+                {
+                    "name": "latent_image",
+                    "type": "LATENT",
+                    "link": 15
+                },
+                {
+                    "name": "noise_seed",
+                    "type": "INT",
+                    "widget": {
+                        "name": "noise_seed"
+                    },
+                    "link": 16
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "LATENT",
+                    "links": [
+                        18
+                    ],
+                    "slot_index": 0
+                },
+                {
+                    "name": "denoised_output",
+                    "type": "LATENT",
+                    "links": [],
+                    "slot_index": 1
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "SamplerCustom"
+            },
+            "widgets_values": [
+                true,
+                4281103,
+                "fixed",
+                1.0
+            ],
+            "title": "Turbo 8  |  CFG 1",
+            "color": "#323",
+            "bgcolor": "#535"
+        },
+        {
+            "id": 18,
+            "type": "ComfySwitchNode",
+            "title": "Sampler output",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+                false
+            ],
+            "inputs": [
+                {
+                    "name": "on_false",
+                    "type": "LATENT",
+                    "link": 17
+                },
+                {
+                    "name": "on_true",
+                    "type": "LATENT",
+                    "link": 18
+                },
+                {
+                    "name": "switch",
+                    "type": "BOOLEAN",
+                    "widget": {
+                        "name": "switch"
+                    },
+                    "link": 19
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "LATENT",
+                    "links": [
+                        23
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "order": 17,
+            "pos": [
+                2220,
+                70
+            ],
+            "size": [
+                360,
+                135
+            ]
+        },
+        {
+            "id": 22,
+            "type": "ComfySwitchNode",
+            "title": "Output filename",
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "ComfySwitchNode"
+            },
+            "widgets_values": [
+                false
+            ],
+            "inputs": [
+                {
+                    "name": "on_false",
+                    "type": "STRING",
+                    "link": 20
+                },
+                {
+                    "name": "on_true",
+                    "type": "STRING",
+                    "link": 21
+                },
+                {
+                    "name": "switch",
+                    "type": "BOOLEAN",
+                    "widget": {
+                        "name": "switch"
+                    },
+                    "link": 22
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "output",
+                    "type": "STRING",
+                    "links": [
+                        26
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "order": 18,
+            "pos": [
+                2220,
+                1050
+            ],
+            "size": [
+                395,
+                145
+            ]
+        },
+        {
+            "id": 8,
+            "type": "VAEDecode",
+            "pos": [
+                2220,
+                490
+            ],
+            "size": [
+                360,
+                90
+            ],
+            "flags": {},
+            "order": 19,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "samples",
+                    "type": "LATENT",
+                    "link": 23
+                },
+                {
+                    "name": "vae",
+                    "type": "VAE",
+                    "link": 24
+                }
+            ],
+            "outputs": [
+                {
+                    "name": "IMAGE",
+                    "type": "IMAGE",
+                    "links": [
+                        25
+                    ],
+                    "slot_index": 0
+                }
+            ],
+            "properties": {
+                "Node name for S&R": "VAEDecode"
+            },
+            "widgets_values": []
+        },
+        {
+            "id": 9,
+            "type": "SaveImage",
+            "pos": [
+                2770,
+                70
+            ],
+            "size": [
+                525,
+                685
+            ],
+            "flags": {},
+            "order": 20,
+            "mode": 0,
+            "inputs": [
+                {
+                    "name": "images",
+                    "type": "IMAGE",
+                    "link": 25
+                },
+                {
+                    "name": "filename_prefix",
+                    "type": "STRING",
+                    "widget": {
+                        "name": "filename_prefix"
+                    },
+                    "link": 26
+                }
+            ],
+            "outputs": [],
+            "properties": {
+                "Node name for S&R": "SaveImage"
+            },
+            "widgets_values": [
+                "MOSS/Layout/SFT/MOSS"
+            ]
+        },
+        {
+            "id": 23,
+            "type": "FlexibleLoraStack",
+            "title": "风格与控制 LoRA  /  独立启用",
+            "size": [
+                480,
+                510
+            ],
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "FlexibleLoraStack"
+            },
+            "widgets_values": [
+                "{\"style\": [{\"file\": \"Artists/MOSS/Askzy-v1.safetensors\", \"enabled\": false, \"weight\": 1.0, \"trigger\": \"auto\"}, {\"file\": \"Artists/MOSS/Tianliang-v3.safetensors\", \"enabled\": false, \"weight\": 0.9, \"trigger\": \"auto\"}], \"control\": []}"
+            ],
+            "inputs": [
+                {
+                    "name": "model",
+                    "type": "MODEL",
+                    "link": 27
+                }
+            ],
+            "color": "#24374a",
+            "bgcolor": "#314961",
+            "outputs": [
+                {
+                    "name": "model",
+                    "type": "MODEL",
+                    "links": [
+                        3,
+                        4
+                    ],
+                    "slot_index": 0
+                },
+                {
+                    "name": "triggers",
+                    "type": "STRING",
+                    "links": [
+                        28
+                    ],
+                    "slot_index": 1
+                }
+            ],
+            "pos": [
+                -576.8615384615376,
+                260
+            ],
+            "order": 2
+        },
+        {
+            "id": 24,
+            "type": "MossLayoutStudio",
+            "title": "画面布局  /  MOSS Layout Studio",
+            "size": [
+                1195.6705622746376,
+                855
+            ],
+            "mode": 0,
+            "flags": {},
+            "properties": {
+                "Node name for S&R": "MossLayoutStudio"
+            },
+            "widgets_values": [
+                1024,
+                1024,
+                "{\n    \"width\": 1024,\n    \"height\": 1024,\n    \"bbox_coord_space\": \"abs\",\n    \"bbox_format\": \"xyxy\",\n    \"summary\": {\n        \"caption\": \"A Japanese summer festival at twilight, anime illustration, rich indigo sky, golden reflections on the sea.\"\n    },\n    \"items\": [\n        {\n            \"label\": \"character\",\n            \"name\": \"Taihou from AzurLane\",\n            \"caption\": \"adult woman with long dark hair, red eyes and an ornate black silk kimono embroidered with gold phoenixes, holding a folding fan.\",\n            \"bbox\": [\n                48,\n                96,\n                616,\n                1024\n            ]\n        },\n        {\n            \"label\": \"object\",\n            \"name\": \"Red paper lantern\",\n            \"caption\": \"A large glowing Japanese lantern with a gold tassel.\",\n            \"bbox\": [\n                680,\n                32,\n                976,\n                432\n            ]\n        }\n    ]\n}"
+            ],
+            "inputs": [
+                {
+                    "name": "triggers",
+                    "type": "STRING",
+                    "link": 28
+                }
+            ],
+            "color": "#24374a",
+            "bgcolor": "#314961",
+            "outputs": [
+                {
+                    "name": "prompt",
+                    "type": "STRING",
+                    "links": [
+                        29
+                    ],
+                    "slot_index": 0
+                },
+                {
+                    "name": "width",
+                    "type": "INT",
+                    "links": [
+                        30
+                    ],
+                    "slot_index": 1
+                },
+                {
+                    "name": "height",
+                    "type": "INT",
+                    "links": [
+                        31
+                    ],
+                    "slot_index": 2
+                }
+            ],
+            "pos": [
+                14.200000000000841,
+                70
+            ],
+            "order": 2
+        }
+    ],
+    "links": [
+        [
+            1,
+            2,
+            0,
+            4,
+            0,
+            "CLIP"
+        ],
+        [
+            2,
+            2,
+            0,
+            5,
+            0,
+            "CLIP"
+        ],
+        [
+            3,
+            23,
+            0,
+            7,
+            0,
+            "MODEL"
+        ],
+        [
+            4,
+            23,
+            0,
+            13,
+            0,
+            "MODEL"
+        ],
+        [
+            5,
+            13,
+            0,
+            15,
+            0,
+            "MODEL"
+        ],
+        [
+            6,
+            13,
+            0,
+            16,
+            0,
+            "MODEL"
+        ],
+        [
+            7,
+            14,
+            0,
+            16,
+            3,
+            "SAMPLER"
+        ],
+        [
+            8,
+            15,
+            0,
+            16,
+            4,
+            "SIGMAS"
+        ],
+        [
+            9,
+            4,
+            0,
+            7,
+            1,
+            "CONDITIONING"
+        ],
+        [
+            10,
+            5,
+            0,
+            7,
+            2,
+            "CONDITIONING"
+        ],
+        [
+            11,
+            6,
+            0,
+            7,
+            3,
+            "LATENT"
+        ],
+        [
+            12,
+            19,
+            0,
+            7,
+            4,
+            "INT"
+        ],
+        [
+            13,
+            4,
+            0,
+            16,
+            1,
+            "CONDITIONING"
+        ],
+        [
+            14,
+            5,
+            0,
+            16,
+            2,
+            "CONDITIONING"
+        ],
+        [
+            15,
+            6,
+            0,
+            16,
+            5,
+            "LATENT"
+        ],
+        [
+            16,
+            19,
+            0,
+            16,
+            6,
+            "INT"
+        ],
+        [
+            17,
+            7,
+            0,
+            18,
+            0,
+            "LATENT"
+        ],
+        [
+            18,
+            16,
+            0,
+            18,
+            1,
+            "LATENT"
+        ],
+        [
+            19,
+            17,
+            0,
+            18,
+            2,
+            "BOOLEAN"
+        ],
+        [
+            20,
+            20,
+            0,
+            22,
+            0,
+            "STRING"
+        ],
+        [
+            21,
+            21,
+            0,
+            22,
+            1,
+            "STRING"
+        ],
+        [
+            22,
+            17,
+            0,
+            22,
+            2,
+            "BOOLEAN"
+        ],
+        [
+            23,
+            18,
+            0,
+            8,
+            0,
+            "LATENT"
+        ],
+        [
+            24,
+            3,
+            0,
+            8,
+            1,
+            "VAE"
+        ],
+        [
+            25,
+            8,
+            0,
+            9,
+            0,
+            "IMAGE"
+        ],
+        [
+            26,
+            22,
+            0,
+            9,
+            1,
+            "STRING"
+        ],
+        [
+            27,
+            1,
+            0,
+            23,
+            0,
+            "MODEL"
+        ],
+        [
+            28,
+            23,
+            1,
+            24,
+            0,
+            "STRING"
+        ],
+        [
+            29,
+            24,
+            0,
+            4,
+            1,
+            "STRING"
+        ],
+        [
+            30,
+            24,
+            1,
+            6,
+            0,
+            "INT"
+        ],
+        [
+            31,
+            24,
+            2,
+            6,
+            1,
+            "INT"
+        ]
+    ],
+    "groups": [],
+    "config": {},
+    "extra": {
+        "ds": {
+            "scale": 0.5371900826446289,
+            "offset": [
+                799.2772536858314,
+                369.1925306334566
+            ]
+        }
+    },
+    "version": 0.4
+}
